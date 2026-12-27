@@ -1019,7 +1019,7 @@
   function tick(now) {
     W.raf = 0;
     if (!shown()) return;
-    const dt = Math.min(0.05, (now - W.last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - W.last) / 1000));   // never negative, never a big jump
     W.last = now;
     let busy = false;
     if (W.motion) {
