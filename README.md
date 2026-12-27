@@ -7,7 +7,7 @@
 > **All data in this repository is dummy data.** Brand names, SKUs, stores, order numbers, voucher codes and
 > every figure are produced by a random generator (`tools/generate_dummy_data.py`). No company data is included.
 
-A four-page dashboard for a fictional consumer-health brand that sells on Indonesian marketplaces
+A five-page dashboard for a fictional consumer-health brand that sells on Indonesian marketplaces
 (TikTok Shop, Shopee, Tokopedia, Lazada, Blibli) and ships from five warehouses. It covers January–September 2026;
 October–December 2025 are generated too, so the forecast and the campaign history have something to start from.
 
@@ -59,6 +59,18 @@ warehouses, vouchers that sell out), never the real names or numbers.
 - Next month's shipment plan in cartons per warehouse
 - The processing pipeline with the numbers at each step
 
+**05 · 3D World**
+- The same month as a small 3D city, drawn live in the browser with Three.js (loaded only when the tab opens)
+- Towers at the back are GMV per month with a rising arrow over them; click a tower to switch the whole dashboard to that month
+- Five shops, one per marketplace, sized by GMV; a ring on the plaza shows the platform share
+- Five warehouses sized by orders shipped: click one and the roof lifts to show a pile per SKU, its height set by days of
+  stock and its colour by risk band (out of stock, under 14 days, healthy, over 60 days)
+- Trucks on the roads (one per ~4,500 orders, driving on the left) and buyers' houses with the top provinces
+- Floating cards with the month's GMV, orders, stock cover and top buyer province; a detail panel for any building
+- Follows the period picker and light/dark mode; drag to turn, Ctrl + scroll or pinch to zoom, arrow keys work too
+
+![3D World page](assets/preview-3d.png)
+
 ![Campaign days page](assets/preview-campaigns.png)
 
 ## Data flow
@@ -104,7 +116,7 @@ history) and a product being phased out (demand falls every month, so the averag
 ## Repository layout
 
 ```
-index.html, style.css, js/        the dashboard (plain HTML/CSS/JS, hand-drawn SVG charts)
+index.html, style.css, js/        the dashboard (plain HTML/CSS/JS, hand-drawn SVG charts; js/world.js is the 3D page)
 data.js                           aggregated data for the dashboard (pipeline output)
 tools/generate_dummy_data.py      dummy data generator
 tools/build_dashboard_data.py     pipeline: raw exports -> data.js + processed CSVs
@@ -157,4 +169,4 @@ Settings → Pages → *Deploy from a branch* → `main` / `(root)`. There is no
 ## Built with
 
 Python (pandas, numpy) for the data · plain HTML, CSS and JavaScript for the dashboard · SVG charts drawn by hand,
-no chart library · map outlines from Natural Earth · flat illustrations drawn for this project (assets/illustrations) · Archivo and Plus Jakarta Sans fonts.
+no chart library · Three.js for the 3D World page · map outlines from Natural Earth · flat illustrations drawn for this project (assets/illustrations) · Archivo and Plus Jakarta Sans fonts.

@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>E-commerce Analytics Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Portfolio dashboard for a fictional consumer-health brand selling on Indonesian marketplaces: sell-out, store traffic, campaign days and warehouse stock forecast. All data is dummy.">
+<meta name="description" content="Portfolio dashboard for a fictional consumer-health brand selling on Indonesian marketplaces: sell-out, store traffic, campaign days, warehouse stock forecast and a 3D city view. All data is dummy.">
 <meta property="og:title" content="E-commerce Analytics Dashboard 2026">
-<meta property="og:description" content="Sell-out, store traffic, twin-date campaigns with voucher tracking, and SKU × warehouse forecasting. Built with dummy data for a portfolio.">
+<meta property="og:description" content="Sell-out, store traffic, twin-date campaigns with voucher tracking, SKU × warehouse forecasting and a 3D city of the business. Built with dummy data for a portfolio.">
 <meta property="og:image" content="assets/preview-sellout.png">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261017-2000">
+<link rel="stylesheet" href="style.css?v=20261228-0400">
 </head>
 <body data-page="sellout">
 <header class="hero">
@@ -44,11 +44,13 @@
       <a class="tab" role="tab" id="tab-traffic" href="#traffic" aria-controls="page-traffic" aria-selected="false">Traffic</a>
       <a class="tab" role="tab" id="tab-campaigns" href="#campaigns" aria-controls="page-campaigns" aria-selected="false">Campaigns</a>
       <a class="tab" role="tab" id="tab-forecast" href="#forecast" aria-controls="page-forecast" aria-selected="false">Forecast</a>
+      <a class="tab tab-3d" role="tab" id="tab-world" href="#world" aria-controls="page-world" aria-selected="false"><span class="new-dot" aria-hidden="true"></span>3D<span class="hide-narrow">World</span></a>
     </nav>
     <p class="hero-sub" data-for="sellout">Net sales from TikTok Shop, Shopee, Tokopedia, Lazada and Blibli order exports, by platform, store, brand and item.</p>
     <p class="hero-sub" data-for="traffic">Daily store traffic reports: visitors, product clicks, ads and conversion, read next to the orders they produced.</p>
     <p class="hero-sub" data-for="campaigns">Twin-date and payday sales tracked hour by hour against the previous campaign, with store voucher usage and platform rebates.</p>
     <p class="hero-sub" data-for="forecast">Bundles and multipacks are exploded into physical SKUs, each SKU × warehouse forecast is tested against actual sales, then turned into a carton shipment plan.</p>
+    <p class="hero-sub" data-for="world">The same dummy business as a little 3D city, drawn live in the browser: monthly GMV towers, marketplace shops, warehouses full of stock and trucks on the road.</p>
     <div class="hero-bar">
       <label class="month-pick" for="period">Period
         <select id="period" aria-label="Choose month"></select>
@@ -571,6 +573,40 @@
   </div>
 </main>
 
+<!-- ============================================================ 05 3D WORLD -->
+<main id="page-world" class="page" role="tabpanel" aria-labelledby="tab-world" hidden>
+  <div class="inner gutter">
+    <div class="intro solo">
+      <div class="intro-text"><p class="lede" id="w-lede"></p></div>
+    </div>
+    <section class="section" id="w-city" aria-label="3D city">
+      <div class="w-wrap">
+        <div class="w-stage" id="w-stage">
+          <canvas id="w-canvas" tabindex="0" role="img" aria-label="3D city built from the selected month's dummy data. Use the arrow keys to turn it and plus or minus to zoom." aria-describedby="w-summary"></canvas>
+          <div class="w-cards" id="w-cards" aria-hidden="true"></div>
+          <div class="w-tip" id="w-tip" hidden></div>
+          <div class="w-loading" id="w-loading"><span class="w-spin" aria-hidden="true"></span>Building the city…</div>
+          <div class="w-tools">
+            <button type="button" class="w-btn" id="w-reset">Reset<span class="hide-narrow"> view</span></button>
+            <button type="button" class="w-btn" id="w-labels" aria-pressed="true">Labels</button>
+            <button type="button" class="w-btn" id="w-motion" aria-pressed="true">Motion</button>
+            <span class="w-zoom">
+              <button type="button" class="w-btn icon" id="w-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="w-btn icon" id="w-zoom-out" aria-label="Zoom out">−</button>
+            </span>
+          </div>
+          <p class="w-hint" id="w-hint"><span class="hide-touch">Drag to turn · Ctrl + scroll to zoom · Click a building</span><span class="only-touch">Swipe sideways to turn · pinch to zoom · tap a building</span></p>
+        </div>
+        <aside class="w-panel" id="w-panel" hidden aria-live="polite"></aside>
+      </div>
+      <div class="w-legend" id="w-legend"></div>
+      <p class="sr-only" id="w-summary"></p>
+      <p class="w-note">Drawn with <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> from the same dummy dataset as the other tabs, so every height, pile and truck changes with the period picker. Nothing here is a picture or real company data.</p>
+    </section>
+  </div>
+</main>
+
+
 <footer id="about">
   <div class="inner gutter">
     <div class="foot-grid">
@@ -596,13 +632,14 @@
   </div>
 </footer>
 
-<script src="data.js?v=20261017-2000"></script>
-<script src="js/geo.js?v=20261017-2000"></script>
-<script src="js/common.js?v=20261017-2000"></script>
-<script src="js/sellout.js?v=20261017-2000"></script>
-<script src="js/traffic.js?v=20261017-2000"></script>
-<script src="js/campaigns.js?v=20261017-2000"></script>
-<script src="js/forecast.js?v=20261017-2000"></script>
-<script src="js/app.js?v=20261017-2000"></script>
+<script src="data.js?v=20261228-0400"></script>
+<script src="js/geo.js?v=20261228-0400"></script>
+<script src="js/common.js?v=20261228-0400"></script>
+<script src="js/sellout.js?v=20261228-0400"></script>
+<script src="js/traffic.js?v=20261228-0400"></script>
+<script src="js/campaigns.js?v=20261228-0400"></script>
+<script src="js/forecast.js?v=20261228-0400"></script>
+<script src="js/world.js?v=20261228-0400"></script>
+<script src="js/app.js?v=20261228-0400"></script>
 </body>
 </html>

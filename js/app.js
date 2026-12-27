@@ -10,6 +10,7 @@
     traffic: { title: "Store Traffic 2026", obj: () => window.TRAFFIC_PAGE },
     campaigns: { title: "Campaign Days 2026", obj: () => window.CAMPAIGN_PAGE },
     forecast: { title: "Forecast & Warehouse Stock 2026", obj: () => window.FORECAST_PAGE },
+    world: { title: "E-commerce World in 3D", obj: () => window.WORLD_PAGE },
   };
 
   const sel = $("#period");
@@ -85,6 +86,12 @@
       const on = key === name;
       document.getElementById("page-" + key).hidden = !on;
       document.getElementById("tab-" + key).setAttribute("aria-selected", on ? "true" : "false");
+    }
+    // on narrow screens the tab row scrolls sideways: bring the open tab into view
+    const tab = document.getElementById("tab-" + name), nav = tab.parentElement;
+    if (nav.scrollWidth > nav.clientWidth + 1) {
+      const t = tab.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      nav.scrollLeft += t.left - n.left - (n.width - t.width) / 2;
     }
     $("#page-title").textContent = PAGES[name].title;
     const o = PAGES[name].obj();
