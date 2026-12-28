@@ -517,6 +517,7 @@
     }
     W.bucket = W.staticBucket;
     buildCards();
+    buildPins();
     if (W.sel) select(W.sel.kind, W.sel.key, true);
   }
 
@@ -747,9 +748,85 @@
     box.hidden = !W.labels || !!W.sel;
   }
   const PV = { v: null };
-  function placeCards() {
+  // ---------- name tags: every building you can open carries its name, and the tag itself opens it
+  const PIN_ICON = {
+    wh: "M3 9l9-5 9 5v11H3V9zM7 20v-6h10v6",
+    shop: "M4 9l1.5-5h13L20 9M4 9h16v11H4V9zm0 0c0 1.7 1.3 3 3 3s3-1.3 3-3m0 0c0 1.7 1.3 3 3 3s3-1.3 3-3m0 0c0 1.7 1.3 3 3 3",
+    ring: "M12 3a9 9 0 109 9h-9V3z",
+    homes: "M4 11l8-7 8 7v9H4v-9zM10 20v-5h4v5",
+  };
+  function buildPins() {
+    const box = $("#w-pins"), x = W.x;
+    box.replaceChildren();
+    W.pins = [];
+    const add = (kind, key, text, anchor, color, sub) => {
+      const b = el("button", "w-pin w-pin-" + kind);
+      b.type = "button";
+      if (PIN_ICON[kind]) {
+        const ic = el("span", "w-pin-ic");
+        if (color) ic.style.background = color;
+        ic.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + PIN_ICON[kind] + '"/></svg>';
+        b.appendChild(ic);
+      }
+      const t = el("span", "w-pin-t");
+      t.appendChild(el("b", null, text));
+      if (sub) b.title = sub + ": click to open";
+      b.appendChild(t);
+      b.setAttribute("aria-label", "Open " + NAMES[kind](key));
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (kind === "month" && key !== U.state.month) U.setMonth(key);
+        select(kind, key);
+      });
+      box.appendChild(b);
+      W.pins.push({ el: b, anchor, kind, key });
+    };
+    WH_ORDER.forEach((w) => { const h = W.whs[w]; add("wh", w, w, V3(h.x, 2.35, h.z + 0.6), null, "Warehouse " + w); });
+    x.plat.forEach((pl) => { const s = W.shops[pl.p]; add("shop", pl.p, pl.p, V3(s.x, s.h + 0.45, s.z), W.t.plat[pl.j], "Shop"); });
+    add("ring", null, "Marketplace mix", V3(RING.x, 3.0, RING.z), null, "Plaza");
+    add("homes", null, "Buyers", V3(-4.6, 2.5, 13.5), null, "Houses");
+    W.towers.forEach((tw) => add("month", tw.k, U.monthShort(tw.k), V3(tw.x, tw.h + 0.55, tw.z + 1.06)));
+    box.hidden = !W.labels;
+  }
+  function placePins() {
+    const rects = [];
+    if (!W.labels || !W.pins) return rects;
+    const r = W.size, narrow = r.w < 600;
+    // project first, then place from the bottom of the screen up: nearer tags keep their spot, farther ones step up
+    for (const p of W.pins) {
+      const v = (PV.v || (PV.v = new T.Vector3())).copy(p.anchor).project(W.camera);
+      p.sx = (v.x * 0.5 + 0.5) * r.w; p.sy = (-v.y * 0.5 + 0.5) * r.h; p.behind = v.z > 1;
+    }
+    const order = W.pins.slice().sort((a, b) => (a.kind === "month") - (b.kind === "month") || b.sy - a.sy);
+    for (const p of order) {
+      const on = W.sel && W.sel.kind === p.kind && W.sel.key === p.key;
+      const isMonth = p.kind === "month", cur = isMonth && p.key === U.state.month;
+      p.el.classList.toggle("sel", !!on || cur);
+      p.el.classList.toggle("dim", !!W.sel && !on);
+      // on phones only the chosen month keeps its tag, the others would crowd each other
+      if (narrow && isMonth && !cur) { p.el.style.visibility = "hidden"; continue; }
+      const x = p.sx, y0 = p.sy;
+      let y = y0;
+      const off = p.behind || x < 10 || x > r.w - 10 || y < 24 || y > r.h - 4;
+      if (!p.w) { p.w = p.el.offsetWidth; p.h = p.el.offsetHeight + 7; }
+      const over = (yy) => rects.find((q) => x - p.w / 2 < q[2] + 3 && x + p.w / 2 > q[0] - 3 && yy - p.h < q[3] + 2 && yy > q[1] - 2);
+      let hide = off;
+      if (!off) {
+        if (isMonth) hide = !cur && !!over(y);            // a month tag that touches another simply waits its turn
+        else for (let k = 0, q; k < 4 && (q = over(y)); k++) y = q[1] - 2;   // other tags stack upwards
+      }
+      p.el.style.visibility = hide ? "hidden" : "";
+      p.el.style.setProperty("--lead", Math.max(0, Math.round(y0 - y)) + "px");   // a thin line back to its building
+      p.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px) translate(-50%,-100%)";
+      if (!hide) rects.push([x - p.w / 2, y - p.h, x + p.w / 2, y]);
+    }
+    return rects;
+  }
+
+  function placeCards(pinRects) {
     if (!W.labels || !W.cards || W.sel) return;
     const r = W.size, placed = [];
+    const pins = pinRects || [];
     for (const c of W.cards) {
       if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
       if (!c.w) continue;   // hidden on small screens
@@ -758,7 +835,9 @@
       // the card sits above its point; it slides sideways to stay inside the stage, and its pointer follows the point
       const left = clamp(x - 20, 6, r.w - c.w - 6), top = Math.max(6, y - c.h - 13);
       // a card that would cover one placed before it (higher priority) steps aside until the view turns
-      const clash = placed.some((q) => left < q[2] + 8 && left + c.w + 8 > q[0] && top < q[3] + 8 && top + c.h + 8 > q[1]);
+      const hit = (q) => left < q[2] + 8 && left + c.w + 8 > q[0] && top < q[3] + 8 && top + c.h + 8 > q[1];
+      // ...and it also gives way to the name tags, which are what you click
+      const clash = placed.some(hit) || pins.some(hit);
       const off = v.z > 1 || x < 0 || x > r.w || y < 20 || y > r.h;
       c.el.style.visibility = off ? "hidden" : "";
       c.el.classList.toggle("away", clash);
@@ -1048,7 +1127,7 @@
     if (W.ring.visible) { W.ringMat.opacity = 0.55 + Math.sin(now / 260) * 0.25; busy = true; }
     placeCamera();
     W.renderer.render(W.scene, W.camera);
-    placeCards();
+    placeCards(placePins());
     if (busy) W.raf = requestAnimationFrame(tick);
   }
 
@@ -1059,6 +1138,7 @@
     if (W.size && W.size.w === w && W.size.h === h) return;
     const first = !W.size;
     if (W.cards) W.cards.forEach((c) => (c.w = 0));
+    if (W.pins) W.pins.forEach((c) => (c.w = 0));
     W.size = { w, h };
     W.renderer.setSize(w, h, false);
     W.camera.aspect = w / h;
@@ -1195,7 +1275,7 @@
         wake();
       });
     };
-    tog("#w-labels", "labels", () => { $("#w-cards").hidden = !W.labels || !!W.sel; });
+    tog("#w-labels", "labels", () => { $("#w-cards").hidden = !W.labels || !!W.sel; $("#w-pins").hidden = !W.labels; });
     tog("#w-motion", "motion");
     $("#w-motion").setAttribute("aria-pressed", U.reduceMotion ? "false" : "true");
     $("#w-zoom-in").addEventListener("click", () => { if (W) { W.goal.r = clamp(W.goal.r * 0.8, 12, 120); W.touched = true; wake(); } });

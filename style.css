@@ -431,6 +431,22 @@ td.out { color: var(--s-out); font-weight: 700; }
 .w-card-sub b { color: var(--fg); }
 .w-card-sub b.up, .w-kv dd.up { color: var(--up); }
 .w-card-sub b.down, .w-kv dd.down { color: var(--down); }
+.w-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.w-pin { position: absolute; left: 0; top: 0; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+  font: inherit; color: var(--fg); background: var(--panel); border-radius: 999px; padding: 4px 11px 4px 4px; min-height: 30px; margin-top: -7px; white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(14, 40, 36, .22), 0 0 0 1.5px color-mix(in srgb, var(--one) 35%, transparent); transition: opacity .2s, background .2s, color .2s; }
+.w-pin::before { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; margin-left: -1px; height: var(--lead, 0px); background: color-mix(in srgb, var(--one) 55%, transparent); }
+.w-pin::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 9px; height: 9px; margin-left: -4.5px; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px 0; }
+.w-pin:hover, .w-pin:focus-visible { background: var(--one); color: #fff; outline: none; z-index: 2; }
+.w-pin:hover .w-pin-t small, .w-pin:focus-visible .w-pin-t small, .w-pin.sel .w-pin-t small { color: rgba(255, 255, 255, .8); }
+.w-pin.sel { background: var(--one); color: #fff; z-index: 1; }
+.w-pin.dim { opacity: .55; }
+.w-pin-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--one); color: #fff; flex: none; }
+.w-pin-t { display: grid; line-height: 1.1; text-align: left; }
+.w-pin-t b { font-size: 12.5px; font-weight: 750; }
+.w-pin-t small { font-size: 10px; color: var(--muted); font-weight: 600; }
+.w-pin-month { padding: 3px 9px; margin-top: -5px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 2px 8px rgba(14, 40, 36, .16); }
+.w-pin-month .w-pin-t b { font-size: 11.5px; font-weight: 700; }
 .w-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--tip-bg); color: var(--fg); font-size: 12.5px; padding: 6px 9px;
   border-radius: 8px; box-shadow: var(--shadow); white-space: nowrap; }
 .w-tools { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -549,6 +565,10 @@ footer b { color: var(--fg); }
   .w-panel { position: static; width: auto; max-height: none; margin-top: 12px; }
   .w-card { min-width: 0; max-width: 170px; padding: 7px 10px 8px; }
   .w-card-val { font-size: 16px; }
+  .w-pin { padding: 3px 9px 3px 3px; gap: 5px; }
+  .w-pin-ic { width: 18px; height: 18px; }
+  .w-pin-t b { font-size: 11.5px; }
+  .w-pin-t small { display: none; }
   .w-card-sub, .w-card-orders, .w-card-buyers { display: none; }
   .w-hint { top: 10px; left: 10px; right: auto; bottom: auto; font-size: 11.5px; }
   .w-tools { left: 10px; bottom: 10px; right: 10px; }
