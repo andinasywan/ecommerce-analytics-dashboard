@@ -87,7 +87,7 @@
       document.getElementById("page-" + key).hidden = !on;
       document.getElementById("tab-" + key).setAttribute("aria-selected", on ? "true" : "false");
     }
-    // on narrow screens the tab row scrolls sideways: bring the open tab into view
+    // on narrow screens the tab row scrolls sideways: bring the open tab into view (the fade shows there is more)
     const tab = document.getElementById("tab-" + name), nav = tab.parentElement;
     if (nav.scrollWidth > nav.clientWidth + 1) {
       const t = tab.getBoundingClientRect(), n = nav.getBoundingClientRect();
@@ -107,6 +107,28 @@
   }
 
   for (const k of Object.keys(PAGES)) { const o = PAGES[k].obj(); if (o) o.render(); }
+  const tabRow = document.querySelector(".tabs");
+  const fade = () => tabRow.classList.toggle("more", tabRow.scrollLeft + tabRow.clientWidth < tabRow.scrollWidth - 4);
+  tabRow.addEventListener("scroll", fade, { passive: true });
+  window.addEventListener("resize", fade);
+  requestAnimationFrame(fade);
+
+  // a big "next page" card at the end of every page, so nobody has to find the tabs again
+  const keys = Object.keys(PAGES);
+  const LABEL = { sellout: "Sell-out", traffic: "Traffic", campaigns: "Campaigns", forecast: "Forecast & stock", world: "3D World" };
+  keys.forEach((k, i) => {
+    const last = i === keys.length - 1, nk = last ? keys[0] : keys[i + 1];
+    const sub = document.querySelector('.hero-sub[data-for="' + nk + '"]');
+    const a = U.el("a", "next-page");
+    a.href = "#" + nk;
+    a.append(U.el("small", null, last ? "Back to the first page" : "Next page · " + (i + 2) + " of " + keys.length), U.el("b", null, LABEL[nk]));
+    if (sub) a.appendChild(U.el("span", "d", sub.textContent));
+    const go = U.el("span", "go");
+    go.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    a.appendChild(go);
+    a.addEventListener("click", () => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: U.reduceMotion ? "auto" : "smooth" })));
+    document.querySelector("#page-" + k + " .inner").appendChild(a);
+  });
   drawHero();
   drawHeroBg();
   window.addEventListener("hashchange", fromHash);
