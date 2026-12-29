@@ -485,7 +485,7 @@ td.out { color: var(--s-out); font-weight: 700; }
   background: color-mix(in srgb, var(--panel) 82%, transparent); transition: background .2s, color .2s; pointer-events: none; }
 .w-hint.flash { background: var(--fg); color: var(--panel); }
 .only-touch { display: none; }
-@media (hover: none) and (pointer: coarse) { .only-touch { display: inline; } .hide-touch { display: none; } }
+@media (hover: none) and (pointer: coarse) { .only-touch { display: inline; } .hide-touch { display: none; } .w-zoom { display: none; } }
 .w-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; color: var(--muted); font-weight: 600; }
 .w-loading[hidden] { display: none; }
 .w-loading.err { color: var(--fg); padding: 24px; }

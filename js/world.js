@@ -1278,6 +1278,15 @@
     tog("#w-labels", "labels", () => { $("#w-cards").hidden = !W.labels || !!W.sel; $("#w-pins").hidden = !W.labels; });
     tog("#w-motion", "motion");
     $("#w-motion").setAttribute("aria-pressed", U.reduceMotion ? "false" : "true");
+    // day / night: sets the page theme, so the whole dashboard follows and the city rebuilds with lit windows
+    const night = $("#w-night"), root = document.documentElement;
+    const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const isNight = () => (root.dataset.theme ? root.dataset.theme === "dark" : !!(mq && mq.matches));
+    const syncNight = () => night.setAttribute("aria-pressed", isNight() ? "true" : "false");
+    night.addEventListener("click", () => { root.dataset.theme = isNight() ? "light" : "dark"; syncNight(); });
+    if (mq) mq.addEventListener("change", syncNight);
+    new MutationObserver(syncNight).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    syncNight();
     $("#w-zoom-in").addEventListener("click", () => { if (W) { W.goal.r = clamp(W.goal.r * 0.8, 12, 120); W.touched = true; wake(); } });
     $("#w-zoom-out").addEventListener("click", () => { if (W) { W.goal.r = clamp(W.goal.r / 0.8, 12, 120); W.touched = true; wake(); } });
   }
